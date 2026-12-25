@@ -11,9 +11,10 @@ services:
     ports:
       - "8080:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_started
     networks:
-      - internal
+      - frontend
 
   backend:
     build:
@@ -22,34 +23,39 @@ services:
       args:
         PHP_IMAGE: ${PHP_IMAGE:-php:8.4.27-fpm-bookworm}
     image: mysite-backend:dev
-    environment:
-      DB_HOST: database
-      DB_NAME: mysite
-      DB_USER: app
-      DB_PASSWORD: app_password
+    env_file:
+      - .env
     volumes:
       - ./site/app:/var/www/html:ro
     depends_on:
-      - database
+      database:
+        condition: service_healthy
     networks:
-      - internal
+      - frontend
+      - backend
 
   database:
     image: ${MARIADB_IMAGE:-mariadb:11.4.14}
     environment:
-      MYSQL_DATABASE: mysite
-      MYSQL_USER: app
-      MYSQL_PASSWORD: app_password
-      MYSQL_ROOT_PASSWORD: root_password
+      MARIADB_DATABASE: ${DB_NAME:-mysite}
+      MARIADB_USER: ${DB_USER:-app}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-app_password}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_password}
     volumes:
       - db_data:/var/lib/mysql
       - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     networks:
-      - internal
+      - backend
 
 networks:
-  internal: {}
+  frontend: {}
+  backend: {}
 
 volumes:
   db_data: {}
