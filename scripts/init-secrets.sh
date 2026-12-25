@@ -17,7 +17,7 @@ create_secret() {
     fi
 
     printf '%s\n' "${value}" > "${SECRETS_DIR}/${name}"
-    chmod 600 "${SECRETS_DIR}/${name}"
+    chmod 0444 "${SECRETS_DIR}/${name}"
     printf 'created: secrets/%s\n' "${name}"
 }
 

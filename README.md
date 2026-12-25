@@ -8,7 +8,7 @@
 - PHP-FPM 8.4;
 - MariaDB 11.4;
 - Docker Compose V2;
-- GitHub Actions и GHCR — в последующих лабораторных.
+- GitHub Actions и GHCR.
 
 Версии базовых образов зафиксированы в `versions.env`.
 
@@ -16,6 +16,7 @@
 
 ```bash
 cp .env.example .env
+bash scripts/init-secrets.sh
 docker compose up -d --build
 ```
 
@@ -27,6 +28,17 @@ docker compose up -d --build
 ./tests/smoke.sh
 docker compose exec -T backend php /var/www/tests/tests.php
 ```
+
+Полная проверка чистого production-развёртывания:
+
+```bash
+MYSITE_NGINX_IMAGE=mysite-nginx:dev \
+MYSITE_BACKEND_IMAGE=mysite-backend:dev \
+MYSITE_HTTP_PORT=8085 BASE_URL=http://localhost:8085 \
+bash tests/prod-check.sh
+```
+
+Скрипт проверяет запуск без bind mounts исходного кода, файловые секреты, работу от непривилегированного пользователя, HTTP 400/404/503 и сохранность данных после перезапуска.
 
 Остановка:
 
@@ -47,7 +59,7 @@ docker compose down -v
 docker compose -f compose.prod.yaml up -d
 ```
 
-`compose.prod.yaml` использует опубликованные образы `mysite-nginx` и `mysite-backend` из GHCR. Для локальной проверки до публикации образов используйте `compose.yaml`.
+`compose.prod.yaml` использует опубликованные образы `mysite-nginx` и `mysite-backend` из GHCR, SQL-скрипты инициализации и файловые секреты. Для локальной проверки до публикации образов используйте `compose.yaml`.
 
 ## Структура
 
@@ -61,7 +73,7 @@ site/app/
 docker/nginx/       Dockerfile и конфигурация nginx
 docker/backend/     Dockerfile backend и php.ini
 sql/                схема и начальные данные
-tests/              smoke-тесты и PHP-тесты
+tests/              smoke-, production- и PHP-тесты
 scripts/            вспомогательные скрипты
 secrets/            инструкция и локальные файлы секретов
 ```

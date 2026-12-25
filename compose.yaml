@@ -15,7 +15,6 @@ services:
         condition: service_started
     networks:
       - frontend
-      - backend
 
   backend:
     build:
@@ -37,15 +36,16 @@ services:
       database:
         condition: service_healthy
     networks:
+      - frontend
       - backend
 
   database:
     image: ${MARIADB_IMAGE:-mariadb:11.4.14}
     environment:
-      MYSQL_DATABASE: mysite
-      MYSQL_USER: app
-      MYSQL_PASSWORD_FILE: /run/secrets/db_password
-      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+      MARIADB_DATABASE: ${DB_NAME:-mysite}
+      MARIADB_USER: ${DB_USER:-app}
+      MARIADB_PASSWORD_FILE: /run/secrets/db_password
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
     secrets:
       - db_password
       - db_root_password
@@ -54,7 +54,7 @@ services:
       - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       timeout: 5s
       retries: 20

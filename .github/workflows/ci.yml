@@ -33,6 +33,19 @@ jobs:
       - name: Run PHP tests
         run: docker compose exec -T backend php /var/www/tests/tests.php
 
+      - name: Verify images contain application files
+        run: |
+          docker run --rm --entrypoint sh mysite-backend:dev -c 'test -f /var/www/html/index.php'
+          docker run --rm --entrypoint sh mysite-nginx:dev -c 'test -f /var/www/html/styles.css'
+
+      - name: Production deployment check
+        env:
+          MYSITE_NGINX_IMAGE: mysite-nginx:dev
+          MYSITE_BACKEND_IMAGE: mysite-backend:dev
+          MYSITE_HTTP_PORT: "8085"
+          BASE_URL: http://localhost:8085
+        run: bash tests/prod-check.sh
+
       - name: Show logs on failure
         if: failure()
         run: docker compose logs
