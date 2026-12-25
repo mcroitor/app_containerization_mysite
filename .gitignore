@@ -8,6 +8,7 @@ secrets/*.txt
 # VM images
 vm/*
 !vm/.gitkeep
+!vm/README.md
 
 # Runtime data
 *.log
