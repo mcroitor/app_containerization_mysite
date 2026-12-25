@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 $config = [
     'db' => [
-        'host' => getenv('DB_HOST') ?: 'database',
-        'name' => getenv('DB_NAME') ?: 'mysite',
-        'user' => getenv('DB_USER') ?: 'app',
+        'dsn' => sprintf(
+            'mysql:host=%s;dbname=%s;charset=utf8mb4',
+            getenv('DB_HOST') ?: 'database',
+            getenv('DB_NAME') ?: 'mysite'
+        ),
+        'username' => getenv('DB_USER') ?: 'app',
         'password' => getenv('DB_PASSWORD') ?: 'app_password',
+    ],
+    'site' => [
+        'name' => 'mysite',
+        'description' => 'Учебный сайт курса «Виртуализация и контейнеризация»',
     ],
 ];
 

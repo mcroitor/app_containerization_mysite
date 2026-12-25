@@ -25,6 +25,7 @@ docker compose up -d --build
 
 ```bash
 ./tests/smoke.sh
+docker compose exec -T backend php /var/www/tests/tests.php
 ```
 
 Остановка:
@@ -52,14 +53,20 @@ docker compose -f compose.prod.yaml up -d
 
 ```text
 site/static/        статические ресурсы nginx
-site/app/           PHP-приложение
+site/app/
+├── modules/        Database и Page
+├── templates/      шаблон страницы
+├── config.php      настройки приложения и БД
+└── index.php       точка входа
 docker/nginx/       Dockerfile и конфигурация nginx
 docker/backend/     Dockerfile backend и php.ini
 sql/                схема и начальные данные
-tests/smoke.sh      интеграционные проверки
+tests/              smoke-тесты и PHP-тесты
 scripts/            вспомогательные скрипты
 secrets/            инструкция и локальные файлы секретов
 ```
+
+Приложение использует структуру из лабораторной работы №8: классы `Database` и `Page`, шаблон `templates/index.tpl`. `Database` адаптирован для MariaDB и подготовленных SQL-запросов.
 
 ## Страницы
 

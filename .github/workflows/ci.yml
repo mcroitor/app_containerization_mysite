@@ -30,6 +30,9 @@ jobs:
       - name: Run smoke tests
         run: bash tests/smoke.sh
 
+      - name: Run PHP tests
+        run: docker compose exec -T backend php /var/www/tests/tests.php
+
       - name: Show logs on failure
         if: failure()
         run: docker compose logs

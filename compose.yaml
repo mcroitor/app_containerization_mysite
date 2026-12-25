@@ -32,6 +32,7 @@ services:
       - db_password
     volumes:
       - ./site/app:/var/www/html:ro
+      - ./tests:/var/www/tests:ro
     depends_on:
       database:
         condition: service_healthy
