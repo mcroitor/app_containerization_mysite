@@ -1,0 +1,58 @@
+name: mysite
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+      args:
+        NGINX_IMAGE: ${NGINX_IMAGE:-nginx:1.31.11-alpine3.24}
+    image: mysite-nginx:dev
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - frontend
+      - backend
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      args:
+        PHP_IMAGE: ${PHP_IMAGE:-php:8.4.27-fpm-bookworm}
+    image: mysite-backend:dev
+    env_file:
+      - .env
+    volumes:
+      - ./site/app:/var/www/html:ro
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - backend
+
+  database:
+    image: ${MARIADB_IMAGE:-mariadb:11.4.14}
+    env_file:
+      - .env
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - backend
+
+networks:
+  frontend: {}
+  backend: {}
+
+volumes:
+  db_data: {}

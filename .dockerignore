@@ -1,0 +1,15 @@
+.git
+.gitignore
+.github
+docs
+teacher
+checks
+reference
+tests
+secrets/*.txt
+vm/*
+*.md
+compose*.yml
+compose*.yaml
+.env
+.env.*
