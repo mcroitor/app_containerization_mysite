@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-$pages = require __DIR__ . '/pages.php';
+$config = require __DIR__ . '/config.php';
+require __DIR__ . '/db.php';
 
-$slug = $_GET['page'] ?? 'home';
-if (!is_string($slug) || !preg_match('/^[a-z0-9-]+$/', $slug) || !isset($pages[$slug])) {
-    http_response_code(404);
+function render_error(int $status, string $title, string $message): void
+{
+    http_response_code($status);
     header('Content-Type: text/html; charset=utf-8');
     ?>
 <!doctype html>
@@ -14,22 +15,40 @@ if (!is_string($slug) || !preg_match('/^[a-z0-9-]+$/', $slug) || !isset($pages[$
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Страница не найдена</title>
+    <title><?= htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></title>
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <main class="container">
-    <h1>Страница не найдена</h1>
-    <p>Запрошенная страница не существует.</p>
+    <h1><?= htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></h1>
+    <p><?= htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
     <p><a href="/index.php?page=home">На главную</a></p>
 </main>
 </body>
 </html>
     <?php
+}
+
+$slug = $_GET['page'] ?? 'home';
+if (!is_string($slug) || !preg_match('/^[a-z0-9-]+$/', $slug)) {
+    render_error(400, 'Неверный запрос', 'Некорректный параметр страницы.');
     exit;
 }
 
-$page = $pages[$slug];
+try {
+    $pdo = db_connect($config['db']);
+    $page = db_find_page($pdo, $slug);
+} catch (PDOException $exception) {
+    error_log($exception->getMessage());
+    render_error(503, 'Сервис временно недоступен', 'Не удалось подключиться к базе данных.');
+    exit;
+}
+
+if ($page === null) {
+    render_error(404, 'Страница не найдена', 'Запрошенная страница не существует.');
+    exit;
+}
+
 header('Content-Type: text/html; charset=utf-8');
 ?>
 <!doctype html>
