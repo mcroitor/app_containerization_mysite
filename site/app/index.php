@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-$config = require __DIR__ . '/config.php';
-
 require_once __DIR__ . '/modules/database.php';
 require_once __DIR__ . '/modules/page.php';
 
 $page = new Page(__DIR__ . '/templates/index.tpl');
+$siteName = 'mysite';
 
 function render_page(Page $page, int $status, string $siteName, string $title, string $content): void
 {
@@ -26,7 +25,7 @@ if (!is_string($slug) || !preg_match('/^[a-z0-9-]+$/', $slug)) {
     render_page(
         $page,
         400,
-        $config['site']['name'],
+        $siteName,
         'Неверный запрос',
         '<p>Некорректный параметр страницы.</p>'
     );
@@ -34,6 +33,9 @@ if (!is_string($slug) || !preg_match('/^[a-z0-9-]+$/', $slug)) {
 }
 
 try {
+    $config = require __DIR__ . '/config.php';
+    $siteName = $config['site']['name'];
+
     $db = new Database(
         $config['db']['dsn'],
         $config['db']['username'],
@@ -44,12 +46,12 @@ try {
         'SELECT title, content FROM pages WHERE slug = :slug LIMIT 1',
         ['slug' => $slug]
     );
-} catch (PDOException $exception) {
+} catch (Throwable $exception) {
     error_log($exception->getMessage());
     render_page(
         $page,
         503,
-        $config['site']['name'],
+        $siteName,
         'Сервис временно недоступен',
         '<p>Не удалось подключиться к базе данных.</p>'
     );
@@ -60,7 +62,7 @@ if ($rows === []) {
     render_page(
         $page,
         404,
-        $config['site']['name'],
+        $siteName,
         'Страница не найдена',
         '<p>Запрошенная страница не существует.</p><p><a href="/index.php?page=home">На главную</a></p>'
     );
@@ -71,7 +73,7 @@ $data = $rows[0];
 render_page(
     $page,
     200,
-    $config['site']['name'],
+    $siteName,
     (string) $data['title'],
     nl2br(htmlspecialchars((string) $data['content'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'))
 );

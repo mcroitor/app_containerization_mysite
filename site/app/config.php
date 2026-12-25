@@ -2,6 +2,21 @@
 
 declare(strict_types=1);
 
+$passwordFile = getenv('DB_PASSWORD_FILE');
+
+if (!is_string($passwordFile) || $passwordFile === '') {
+    throw new RuntimeException('DB_PASSWORD_FILE is not configured');
+}
+
+if (!is_readable($passwordFile)) {
+    throw new RuntimeException('Database password file is not readable');
+}
+
+$password = file_get_contents($passwordFile);
+if ($password === false || trim($password) === '') {
+    throw new RuntimeException('Database password is not available');
+}
+
 $config = [
     'db' => [
         'dsn' => sprintf(
@@ -10,17 +25,12 @@ $config = [
             getenv('DB_NAME') ?: 'mysite'
         ),
         'username' => getenv('DB_USER') ?: 'app',
-        'password' => getenv('DB_PASSWORD') ?: 'app_password',
+        'password' => rtrim($password, "\r\n"),
     ],
     'site' => [
         'name' => 'mysite',
         'description' => 'Учебный сайт курса «Виртуализация и контейнеризация»',
     ],
 ];
-
-$passwordFile = getenv('DB_PASSWORD_FILE');
-if (is_string($passwordFile) && $passwordFile !== '' && is_readable($passwordFile)) {
-    $config['db']['password'] = trim((string) file_get_contents($passwordFile));
-}
 
 return $config;

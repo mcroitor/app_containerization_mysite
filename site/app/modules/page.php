@@ -13,16 +13,17 @@ class Page
 
     public function Render(array $data): string
     {
-        $content = (string) file_get_contents($this->template);
+        $content = file_get_contents($this->template);
 
-        foreach ($data as $key => $value) {
-            $content = str_replace(
-                '{{ ' . $key . ' }}',
-                (string) $value,
-                $content
-            );
+        if ($content === false) {
+            throw new RuntimeException('Cannot read page template');
         }
 
-        return $content;
+        $replacements = [];
+        foreach ($data as $key => $value) {
+            $replacements['{{ ' . $key . ' }}'] = (string) $value;
+        }
+
+        return strtr($content, $replacements);
     }
 }

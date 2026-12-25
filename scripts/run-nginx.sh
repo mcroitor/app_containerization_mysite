@@ -7,7 +7,7 @@ PORT="${PORT:-8080}"
 
 docker rm -f "${NAME}" >/dev/null 2>&1 || true
 
-docker run -d \
+MSYS_NO_PATHCONV=1 docker run -d \
     --name "${NAME}" \
     -p "${PORT}:80" \
     -v "${PWD}/site/static:/usr/share/nginx/html:ro" \
@@ -15,3 +15,4 @@ docker run -d \
     "${IMAGE}"
 
 printf 'Container %s is running on http://localhost:%s\n' "${NAME}" "${PORT}"
+
