@@ -1,8 +1,10 @@
-ARG PHP_IMAGE=php:8.4.27-fpm-bookworm
+ARG PHP_IMAGE=php:8.4.27-fpm-alpine3.24
 
 FROM ${PHP_IMAGE}
 
-RUN docker-php-ext-install pdo_mysql
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
+    && docker-php-ext-install pdo_mysql \
+    && apk del .build-deps
 
 WORKDIR /var/www/html
 
