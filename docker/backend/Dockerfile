@@ -11,6 +11,8 @@ WORKDIR /var/www/html
 COPY site/app/ /var/www/html/
 COPY docker/backend/php.ini /usr/local/etc/php/conf.d/zz-app.ini
 
+RUN mkdir -p /var/www/html/uploads && chown -R www-data:www-data /var/www/html/uploads
+USER www-data
 
 EXPOSE 9000
 
