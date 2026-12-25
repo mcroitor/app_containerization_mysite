@@ -1,0 +1,13 @@
+# Local environment
+.env
+
+# Secrets
+secrets/*.txt
+!secrets/README.md
+
+# VM images
+vm/*
+!vm/.gitkeep
+
+# Runtime data
+*.log

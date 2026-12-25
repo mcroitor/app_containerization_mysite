@@ -1,0 +1,48 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.6;
+    color: #1f2937;
+    background: #f8fafc;
+}
+
+body {
+    margin: 0;
+}
+
+.container {
+    width: min(760px, calc(100% - 2rem));
+    margin: 0 auto;
+}
+
+header {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid #dbe3ee;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+nav a {
+    color: #1d4ed8;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+main {
+    padding: 2rem 0;
+}
+
+h1 {
+    line-height: 1.2;
+}
+
+a {
+    color: #1d4ed8;
+}

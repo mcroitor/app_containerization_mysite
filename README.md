@@ -1,2 +1,17 @@
-# app_containerization_mysite
-Reference project mysite for the app_containerization_ru course
+# mysite
+
+Учебный проект курса «Виртуализация и контейнеризация».
+
+На этом этапе проект представляет собой статический сайт.
+
+## Структура
+
+```text
+site/static/
+├── index.html
+└── styles.css
+```
+
+## Запуск
+
+Откройте `site/static/index.html` в браузере.
