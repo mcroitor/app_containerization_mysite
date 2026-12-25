@@ -1,0 +1,55 @@
+name: mysite
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+      args:
+        NGINX_IMAGE: ${NGINX_IMAGE:-nginx:1.31.11-alpine3.24}
+    image: mysite-nginx:dev
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - internal
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      args:
+        PHP_IMAGE: ${PHP_IMAGE:-php:8.4.27-fpm-bookworm}
+    image: mysite-backend:dev
+    environment:
+      DB_HOST: database
+      DB_NAME: mysite
+      DB_USER: app
+      DB_PASSWORD: app_password
+    volumes:
+      - ./site/app:/var/www/html:ro
+    depends_on:
+      - database
+    networks:
+      - internal
+
+  database:
+    image: ${MARIADB_IMAGE:-mariadb:11.4.14}
+    environment:
+      MYSQL_DATABASE: mysite
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app_password
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    networks:
+      - internal
+
+networks:
+  internal: {}
+
+volumes:
+  db_data: {}
