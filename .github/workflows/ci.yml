@@ -97,7 +97,7 @@ jobs:
           context: .
           file: docker/backend/Dockerfile
           build-args: |
-            PHP_IMAGE=${{ env.PHP_IMAGE }}
+            PHP_IMAGE=${{ env.PHP_OPTIMIZED_IMAGE }}
           push: true
           tags: ${{ steps.meta-backend.outputs.tags }}
           labels: ${{ steps.meta-backend.outputs.labels }}
