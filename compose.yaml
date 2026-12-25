@@ -21,7 +21,7 @@ services:
       context: .
       dockerfile: docker/backend/Dockerfile
       args:
-        PHP_IMAGE: ${PHP_IMAGE:-php:8.4.27-fpm-bookworm}
+        PHP_IMAGE: ${PHP_OPTIMIZED_IMAGE:-php:8.4.27-fpm-alpine3.24}
     image: mysite-backend:dev
     env_file:
       - .env
