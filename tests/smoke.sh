@@ -18,6 +18,10 @@ DB_NAME="${DB_NAME:-mysite}"
 DB_USER="${DB_USER:-app}"
 DB_PASSWORD="${DB_PASSWORD:-app_password}"
 
+if [ -f secrets/db_password.txt ]; then
+    DB_PASSWORD="$(tr -d '\r\n' < secrets/db_password.txt)"
+fi
+
 fail() {
     printf 'FAIL: %s\n' "$1" >&2
     exit 1

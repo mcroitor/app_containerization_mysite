@@ -22,10 +22,14 @@ services:
       context: .
       dockerfile: docker/backend/Dockerfile
       args:
-        PHP_IMAGE: ${PHP_IMAGE:-php:8.4.27-fpm-bookworm}
+        PHP_IMAGE: ${PHP_OPTIMIZED_IMAGE:-php:8.4.27-fpm-alpine3.24}
     image: mysite-backend:dev
     env_file:
       - .env
+    environment:
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
     volumes:
       - ./site/app:/var/www/html:ro
     depends_on:
@@ -36,8 +40,14 @@ services:
 
   database:
     image: ${MARIADB_IMAGE:-mariadb:11.4.14}
-    env_file:
-      - .env
+    environment:
+      MYSQL_DATABASE: mysite
+      MYSQL_USER: app
+      MYSQL_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+    secrets:
+      - db_password
+      - db_root_password
     volumes:
       - db_data:/var/lib/mysql
       - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
@@ -49,6 +59,12 @@ services:
       retries: 20
     networks:
       - backend
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+  db_root_password:
+    file: ./secrets/db_root_password.txt
 
 networks:
   frontend: {}

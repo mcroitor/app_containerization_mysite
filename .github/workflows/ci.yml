@@ -21,6 +21,9 @@ jobs:
       - name: Prepare environment
         run: cp .env.example .env
 
+      - name: Prepare secrets
+        run: bash scripts/init-secrets.sh
+
       - name: Build and start the stack
         run: docker compose up -d --build
 
