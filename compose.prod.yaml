@@ -2,7 +2,7 @@ name: mysite
 
 services:
   frontend:
-    image: ${MYSITE_NGINX_IMAGE:-ghcr.io/mcroitor/mysite-nginx:v1.0.0}
+    image: ${MYSITE_NGINX_IMAGE:-ghcr.io/mcroitor/mysite-nginx:v1.0.1}
     ports:
       - "${MYSITE_HTTP_PORT:-8080}:80"
     depends_on:
@@ -12,7 +12,7 @@ services:
       - frontend
 
   backend:
-    image: ${MYSITE_BACKEND_IMAGE:-ghcr.io/mcroitor/mysite-backend:v1.0.0}
+    image: ${MYSITE_BACKEND_IMAGE:-ghcr.io/mcroitor/mysite-backend:v1.0.1}
     environment:
       DB_HOST: database
       DB_NAME: ${DB_NAME:-mysite}
